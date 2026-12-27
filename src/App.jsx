@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabaseClient'
 import './App.css'
 
-const faqs = [
+// Shown until the database answers, or if it cannot be reached.
+const sampleFaqs = [
   {
     question: 'Where is my order?',
     answer:
@@ -25,17 +27,30 @@ const starter = [
   },
 ]
 
-function replyFor(text) {
+function replyFor(text, faqs) {
   const found = faqs.find((item) =>
     text.toLowerCase().includes(item.question.toLowerCase().slice(0, 12)),
   )
   if (found) return found.answer
-  return 'Thanks for the message. This demo can only answer the three sample questions on the cards.'
+  return 'Thanks for the message. This demo can only answer the sample questions on the cards.'
 }
 
 function App() {
   const [messages, setMessages] = useState(starter)
   const [draft, setDraft] = useState('')
+  const [faqs, setFaqs] = useState(sampleFaqs)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase
+      .from('faqs')
+      .select('id, question, answer')
+      .order('id')
+      .then(({ data, error }) => {
+        if (error) console.error('Could not load FAQs:', error)
+        else setFaqs(data)
+      })
+  }, [])
 
   function send(text) {
     const trimmed = text.trim()
@@ -43,7 +58,7 @@ function App() {
     setMessages((current) => [
       ...current,
       { from: 'you', text: trimmed },
-      { from: 'sahaay', text: replyFor(trimmed) },
+      { from: 'sahaay', text: replyFor(trimmed, faqs) },
     ])
     setDraft('')
   }
