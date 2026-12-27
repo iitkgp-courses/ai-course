@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabaseClient'
 import './App.css'
 
-// Shown until the database answers, or if it cannot be reached.
+// Shown until the database answers, or if it can't be reached.
 const sampleFaqs = [
   {
     question: 'Where is my order?',
